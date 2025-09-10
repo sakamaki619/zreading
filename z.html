@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Z Reading</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 { text-align: center; }
+    label { display: block; margin-top: 8px; }
+    input { width: 100%; padding: 6px; margin-top: 3px; }
+    button {
+      display: block;
+      margin: 15px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .result { 
+      margin-top: 20px; 
+      padding: 15px; 
+      background: #fff; 
+      border-radius: 8px; 
+    }
+    .result p { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>Z Reading Calculator</h1>
+
+  <!-- Inputs -->
+  <label>Gross Sales: <input type="number" id="gross"></label>
+  <label>Net VAT: <input type="number" id="netvat"></label>
+  <label>VAT: <input type="number" id="vat"></label>
+  <label>Net Sales: <input type="number" id="netsales"></label>
+  <label>Total Customers (TC): <input type="number" id="tc"></label>
+  <label>Net Sales Today: <input type="number" id="netToday"></label>
+  <label>MTD Yesterday: <input type="number" id="mtdYesterday"></label>
+  <label>No. of Days: <input type="number" id="days"></label>
+  <label>TC Today: <input type="number" id="tcToday"></label>
+  <label>ADTC Yesterday: <input type="number" id="adtcYesterday"></label>
+  <label>No. of Barista: <input type="number" id="barista"></label>
+  <label>Mobi: <input type="number" id="mobi"></label>
+  <label>ROB: <input type="number" id="rob"></label>
+  <label>Maya: <input type="number" id="maya"></label>
+  <label>Refund: <input type="number" id="refund"></label>
+  <label>Void: <input type="number" id="void"></label>
+  <label>Dine-in Sales: <input type="number" id="dine"></label>
+  <label>Take-out Sales: <input type="number" id="to"></label>
+  <label>Delivery Sales: <input type="number" id="del"></label>
+
+  <button onclick="calculate()">Calculate</button>
+
+  <!-- Results -->
+  <div class="result" id="results"></div>
+
+  <script>
+    function calculate() {
+      // Inputs
+      let gross = parseFloat(document.getElementById("gross").value) || 0;
+      let netvat = parseFloat(document.getElementById("netvat").value) || 0;
+      let vat = parseFloat(document.getElementById("vat").value) || 0;
+      let netsales = parseFloat(document.getElementById("netsales").value) || 0;
+      let tc = parseFloat(document.getElementById("tc").value) || 0;
+      let netToday = parseFloat(document.getElementById("netToday").value) || 0;
+      let mtdYesterday = parseFloat(document.getElementById("mtdYesterday").value) || 0;
+      let days = parseFloat(document.getElementById("days").value) || 1;
+      let tcToday = parseFloat(document.getElementById("tcToday").value) || 0;
+      let adtcYesterday = parseFloat(document.getElementById("adtcYesterday").value) || 0;
+      let barista = parseFloat(document.getElementById("barista").value) || 0;
+      let mobi = parseFloat(document.getElementById("mobi").value) || 0;
+      let rob = parseFloat(document.getElementById("rob").value) || 0;
+      let maya = parseFloat(document.getElementById("maya").value) || 0;
+      let refund = parseFloat(document.getElementById("refund").value) || 0;
+      let voided = parseFloat(document.getElementById("void").value) || 0;
+      let dine = parseFloat(document.getElementById("dine").value) || 0;
+      let to = parseFloat(document.getElementById("to").value) || 0;
+      let del = parseFloat(document.getElementById("del").value) || 0;
+
+      // Formulas (rounded)
+      let DISC = Math.round(gross - netsales);
+      let AC = tc ? Math.round(gross / tc) : 0;
+      let CNET = Math.round(netsales - del - maya - rob);
+      let DEPO = CNET; // copy value
+      let MTD = Math.round(netToday + mtdYesterday);
+      let ADS = Math.round(MTD / days);
+      let ADTC = Math.round((tcToday + adtcYesterday) / days);
+      let LC = netsales ? Math.round(barista * 501 / netsales * 100) : 0;
+      let perDINE = netvat ? Math.round(dine / netvat * 100) : 0;
+      let perTO = netvat ? Math.round(to / netvat * 100) : 0;
+      let perDEL = netvat ? Math.round(del / netvat * 100) : 0;
+
+      // Output
+      document.getElementById("results").innerHTML = `
+        <p><b>Gross Sales:</b> ${Math.round(gross)}</p>
+        <p><b>DISC:</b> ${DISC}</p>
+        <p><b>NETVAT:</b> ${Math.round(netvat)}</p>
+        <p><b>VAT:</b> ${Math.round(vat)}</p>
+        <p><b>NETSALES:</b> ${Math.round(netsales)}</p>
+        <p><b>TC:</b> ${Math.round(tc)}</p>
+        <p><b>AC:</b> ${AC}</p>
+        <p><b>MOBI:</b> ${Math.round(mobi)}</p>
+        <p><b>ROB:</b> ${Math.round(rob)}</p>
+        <p><b>MAYA:</b> ${Math.round(maya)}</p>
+        <p><b>CNET:</b> ${CNET}</p>
+        <p><b>DEPO:</b> ${DEPO}</p>
+        <p><b>REFUND:</b> ${Math.round(refund)}</p>
+        <p><b>VOID:</b> ${Math.round(voided)}</p>
+        <p><b>MTD:</b> ${MTD}</p>
+        <p><b>ADS:</b> ${ADS}</p>
+        <p><b>ADTC:</b> ${ADTC}</p>
+        <p><b>LC:</b> ${LC}%</p>
+        <p><b>DINE WITH %:</b> ${Math.round(dine)} (${perDINE}%)</p>
+        <p><b>TO WITH %:</b> ${Math.round(to)} (${perTO}%)</p>
+        <p><b>DEL WITH %:</b> ${Math.round(del)} (${perDEL}%)</p>
+      `;
+    }
+  </script>
+</body>
+</html>
